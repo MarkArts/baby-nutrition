@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Account · {{ app_name }}{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Account</h1>
+  <p class="muted">Logged in as {{ user.email }}</p>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  {% if notice %}<p class="notice">{{ notice }}</p>{% endif %}
+
+  <div class="card">
+    <h3>Change password</h3>
+    <form method="post" action="/account/password" class="stack">
+      <label>Current password <input type="password" name="current" required autocomplete="current-password"></label>
+      <label>New password <input type="password" name="new" required minlength="8" autocomplete="new-password"></label>
+      <button class="btn">Change password</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Delete account</h3>
+    <p class="small">This permanently deletes your account, your children's profiles, all analyses and all photos.</p>
+    <form method="post" action="/account/delete" class="stack">
+      <label>Type your email to confirm <input name="confirm" autocomplete="off"></label>
+      <button class="btn danger-btn">Delete everything</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

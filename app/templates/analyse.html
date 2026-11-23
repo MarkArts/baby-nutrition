@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Check meals · {{ app_name }}{% endblock %}
+{% block content %}
+<section class="narrow">
+  <p class="crumb"><a href="/children/{{ child.id }}">‹ {{ child.name }}</a></p>
+  <h1>What did {{ child.name }} eat?</h1>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="stack" id="analyse-form">
+    <label>Day
+      <input type="date" name="day" value="{{ today }}" required>
+    </label>
+
+    <fieldset>
+      <legend>Photos of the day's meals and snacks</legend>
+      <label class="drop">
+        <input type="file" name="photos" accept="image/*" multiple required id="photos">
+        <span>📷 Take or choose photos</span>
+        <small>Up to {{ max_photos }}. Tip: photograph the plate from above, before eating.</small>
+      </label>
+      <div class="thumbs" id="thumbs"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Milk today</legend>
+      <label>Breastfeeding
+        <select name="breast">
+          <option value="none">None</option>
+          <option value="some" {% if months < 24 %}selected{% endif %}>Some feeds</option>
+          <option value="mostly">Several feeds a day (main milk)</option>
+        </select>
+      </label>
+      <div class="two">
+        <label>Formula / growing-up milk (ml)
+          <input type="number" name="formula_ml" min="0" max="3000" step="10" value="0" inputmode="numeric">
+        </label>
+        <label>Cow's milk to drink (ml)
+          <input type="number" name="cow_ml" min="0" max="3000" step="10" value="0" inputmode="numeric">
+        </label>
+      </div>
+      <small class="muted">Milk in food (porridge, yoghurt) is read from the photos.</small>
+    </fieldset>
+
+    <label>Notes <span class="muted">(optional)</span>
+      <textarea name="parent_note" rows="3" maxlength="1000" placeholder="E.g. ate about half the pasta, had an apple not in the photos"></textarea>
+    </label>
+
+    <button class="btn big" id="submit">Analyse</button>
+  </form>
+</section>
+<script>
+  const input = document.getElementById('photos');
+  const thumbs = document.getElementById('thumbs');
+  input.addEventListener('change', () => {
+    thumbs.innerHTML = '';
+    [...input.files].slice(0, {{ max_photos }}).forEach(f => {
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(f);
+      img.alt = f.name;
+      thumbs.appendChild(img);
+    });
+  });
+  document.getElementById('analyse-form').addEventListener('submit', () => {
+    const b = document.getElementById('submit');
+    b.disabled = true; b.textContent = 'Uploading…';
+  });
+</script>
+{% endblock %}

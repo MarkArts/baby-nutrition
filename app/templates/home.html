@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<section>
+  <h1>Your children</h1>
+  {% if not children %}
+  <div class="card empty">
+    <p>Add your child to start.</p>
+    <a class="btn" href="/children/new">Add a child</a>
+  </div>
+  {% else %}
+  <div class="list">
+    {% for item in children %}
+    <a class="card row-card" href="/children/{{ item.child.id }}">
+      <div>
+        <h3>{{ item.child.name }}</h3>
+        <p class="muted">{{ age_label(item.months) if item.months >= 0 else "not born yet" }}
+          {% if item.last %} · last check {{ item.last.day.strftime("%-d %b") }}{% endif %}</p>
+      </div>
+      <span class="chev" aria-hidden="true">›</span>
+    </a>
+    {% endfor %}
+  </div>
+  <p><a class="btn ghost" href="/children/new">+ Add another child</a></p>
+  {% endif %}
+</section>
+{% endblock %}

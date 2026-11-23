@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2244%22 fill=%22%23f1e7d8%22 stroke=%22%235e8c6a%22 stroke-width=%228%22/></svg>">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/"><span class="plate" aria-hidden="true"></span>{{ app_name }}</a>
+    {% if user_email and not shared %}
+    <nav>
+      <a href="/account">Account</a>
+      <form method="post" action="/logout"><button class="link">Log out</button></form>
+    </nav>
+    {% elif not shared %}
+    <nav><a href="/login">Log in</a></nav>
+    {% endif %}
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <p>{{ app_name }} gives estimates from photos, not medical advice. For any concern about your child's growth or eating, talk to your doctor or child health clinic.</p>
+    <p><a href="/about">How it works</a></p>
+  </footer>
+</body>
+</html>

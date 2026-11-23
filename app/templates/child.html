@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ child.name }} · {{ app_name }}{% endblock %}
+{% block content %}
+<section>
+  <p class="crumb"><a href="/">‹ All children</a></p>
+  <div class="title-row">
+    <div>
+      <h1>{{ child.name }}</h1>
+      <p class="muted">{{ age_label(months) if months >= 0 else "not born yet" }} · <a href="/children/{{ child.id }}/edit">Edit</a></p>
+    </div>
+  </div>
+
+  {% if in_range %}
+  <a class="btn big" href="/children/{{ child.id }}/analyse">📷 Check today's meals</a>
+  {% else %}
+  <p class="notice">{{ app_name }} works for children from 4 months to 5 years old.</p>
+  {% endif %}
+
+  <h2>History</h2>
+  {% if not analyses %}
+  <p class="muted">No checks yet.</p>
+  {% else %}
+  <div class="list">
+    {% for a in analyses %}
+    <a class="card row-card" href="/analyses/{{ a.id }}">
+      <div>
+        <h3>{{ a.day.strftime("%A %-d %B %Y") }}</h3>
+        <p class="muted">
+          {% if a.status == "pending" %}Analysing…
+          {% elif a.status == "error" %}Couldn't be analysed
+          {% else %}
+            {% set rows = a.result.get("rows") or [] %}
+            {% set low = rows | selectattr("status", "equalto", "low") | map(attribute="label") | list %}
+            {% if a.result.get("band") == "first_tastes" %}First tastes · {{ a.result.foods | length }} foods
+            {% elif low %}Low: {{ low[:3] | join(", ") }}{% if low | length > 3 %} +{{ low | length - 3 }}{% endif %}
+            {% else %}Looking good{% endif %}
+          {% endif %}
+        </p>
+      </div>
+      <span class="chev" aria-hidden="true">›</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

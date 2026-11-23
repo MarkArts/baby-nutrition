@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ "Create account" if mode == "register" else "Log in" }} · {{ app_name }}{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>{{ "Create your account" if mode == "register" else "Welcome back" }}</h1>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post" class="stack">
+    <label>Email
+      <input type="email" name="email" value="{{ email or '' }}" required autocomplete="email">
+    </label>
+    <label>Password
+      <input type="password" name="password" required minlength="{{ 8 if mode == 'register' else 1 }}"
+             autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}">
+      {% if mode == "register" %}<small>At least 8 characters.</small>{% endif %}
+    </label>
+    {% if mode == "login" %}<input type="hidden" name="next" value="{{ next or '/' }}">{% endif %}
+    <button class="btn">{{ "Create account" if mode == "register" else "Log in" }}</button>
+  </form>
+  <p class="muted">
+    {% if mode == "register" %}Already have an account? <a href="/login">Log in</a>
+    {% else %}New here? <a href="/register">Create an account</a>{% endif %}
+  </p>
+</section>
+{% endblock %}

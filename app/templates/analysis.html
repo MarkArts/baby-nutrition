@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}{{ child.name }} · {{ a.day.strftime("%-d %b %Y") }} · {{ app_name }}{% endblock %}
+{% block head %}
+{% if a.status == "pending" %}<meta http-equiv="refresh" content="4">{% endif %}
+{% if shared %}<meta name="robots" content="noindex">{% endif %}
+{% endblock %}
+{% block content %}
+{% set r = a.result or {} %}
+<section>
+  {% if not shared %}<p class="crumb"><a href="/children/{{ child.id }}">‹ {{ child.name }}</a></p>{% endif %}
+  <h1>{{ child.name }} · {{ a.day.strftime("%A %-d %B") }}</h1>
+  <p class="muted">{{ age_label(a.age_months) }}{% if r.get("band") %} · {{ band_labels[r.band] }}{% endif %}</p>
+
+  {% if a.status == "pending" %}
+  <div class="card center">
+    <div class="spinner" aria-hidden="true"></div>
+    <p><strong>Looking at the photos…</strong></p>
+    <p class="muted">This usually takes 20–40 seconds. The page refreshes by itself.</p>
+  </div>
+
+  {% elif a.status == "error" %}
+  <div class="card">
+    <p class="error">{{ a.error }}</p>
+    {% if not shared %}
+    <form method="post" action="/analyses/{{ a.id }}/retry"><button class="btn">Try again</button></form>
+    {% endif %}
+  </div>
+
+  {% else %}
+  {% set advice = r.get("advice") or {} %}
+  <div class="card summary">
+    <p>{{ advice.get("summary", "") }}</p>
+  </div>
+
+  {% if r.get("safety_flags") %}
+  <div class="card warn">
+    <h3>⚠️ Worth a look</h3>
+    <ul>{% for f in r.safety_flags %}<li>{{ f }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  {% if r.get("rows") %}
+  <h2>Nutrients today</h2>
+  <p class="muted small">Estimated from photos and milk, compared with EFSA reference values for this age.</p>
+  {% set rows = r.rows %}
+  <div class="card">
+    <h3 class="sub">Main nutrients</h3>
+    {% for row in rows if row.key in macros %}{% include "_bar.html" %}{% endfor %}
+  </div>
+  <div class="card">
+    <h3 class="sub">Vitamins &amp; minerals</h3>
+    {% for row in rows if row.key not in macros %}{% include "_bar.html" %}{% endfor %}
+  </div>
+  <p class="legend small"><span class="dot good"></span>enough <span class="dot almost"></span>almost <span class="dot low"></span>low <span class="dot high"></span>too much</p>
+  {% endif %}
+
+  {% if advice.get("suggestions") %}
+  <h2>Ideas for tomorrow</h2>
+  <div class="list">
+    {% for s in advice.suggestions %}
+    <div class="card">
+      <h3>{{ s.title }}</h3>
+      <p class="muted">{{ s.why }}</p>
+      <ul>{% for i in s.ideas %}<li>{{ i }}</li>{% endfor %}</ul>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <h2>What we saw</h2>
+  <div class="card">
+    <ul class="foods">
+      {% for f in r.get("foods", []) %}
+      <li><span>{{ f.name }}</span><span class="muted">~{{ f.portion_g | round | int }} g{% if f.confidence == "low" %} · unsure{% endif %}</span></li>
+      {% else %}
+      <li class="muted">No food recognised.</li>
+      {% endfor %}
+      {% for kind, ml in (r.get("milk_volumes") or {}).items() if ml %}
+      <li><span>{{ milk_labels[kind] }}</span><span class="muted">~{{ ml }} ml{% if kind == "breast" %} (estimate){% endif %}</span></li>
+      {% endfor %}
+    </ul>
+    {% if r.get("photo_notes") %}<p class="muted small">{{ r.photo_notes }}</p>{% endif %}
+    {% if a.parent_note %}<p class="small"><strong>Note:</strong> {{ a.parent_note }}</p>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if photo_urls %}
+  <div class="photos">{% for u in photo_urls %}<img src="{{ u }}" alt="Meal photo {{ loop.index }}" loading="lazy">{% endfor %}</div>
+  {% endif %}
+
+  <p class="disclaimer small">These are estimates from photos for one day, not a medical assessment. Children's intake naturally varies from day to day, so look at the pattern over a week. If you're worried about your child's eating or growth, talk to your doctor or child health clinic.</p>
+
+  {% if not shared %}
+  <div class="card" id="share">
+    <h3>Share</h3>
+    {% if a.status == "done" %}
+      {% if share_url %}
+      <p class="small">Anyone with this link can see this analysis and its photos (read-only).</p>
+      <div class="share-row">
+        <input readonly value="{{ share_url }}" id="share-url" onclick="this.select()">
+        <button class="btn" type="button" onclick="copyShare()">Copy</button>
+      </div>
+      <form method="post" action="/analyses/{{ a.id }}/share"><input type="hidden" name="action" value="off">
+        <button class="link">Turn off link</button></form>
+      {% else %}
+      <p class="small">Create a read-only link to send to a partner, grandparent or your child's doctor.</p>
+      <form method="post" action="/analyses/{{ a.id }}/share"><input type="hidden" name="action" value="on">
+        <button class="btn">Create share link</button></form>
+      {% endif %}
+    {% else %}
+      <p class="small muted">Available once the analysis is ready.</p>
+    {% endif %}
+  </div>
+  <form method="post" action="/analyses/{{ a.id }}/delete" class="danger-zone"
+        onsubmit="return confirm('Delete this analysis and its photos?');">
+    <button class="link danger">Delete this analysis</button>
+  </form>
+  <script>
+    function copyShare() {
+      const el = document.getElementById('share-url');
+      el.select();
+      (navigator.clipboard ? navigator.clipboard.writeText(el.value) : Promise.reject())
+        .catch(() => document.execCommand('copy'));
+      const b = event.target; b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500);
+    }
+  </script>
+  {% endif %}
+</section>
+{% endblock %}

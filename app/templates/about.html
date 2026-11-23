@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}How it works · {{ app_name }}{% endblock %}
+{% block content %}
+<section class="narrow prose">
+  <h1>How it works</h1>
+  <h3>1. Recognising food</h3>
+  <p>An AI model (Claude, by Anthropic) looks at your photos, names the foods and estimates how much was eaten and what nutrients that portion contains, based on standard food composition data.</p>
+  <h3>2. Adding milk</h3>
+  <p>Milk drinks aren't visible in photos, so you tell us roughly how much your child had. Breast milk volume is estimated from how often your child feeds, and its composition varies between mothers, so this is a rough figure.</p>
+  <h3>3. Comparing with what children need</h3>
+  <p>The day's total is compared with the <strong>Dietary Reference Values of the European Food Safety Authority (EFSA)</strong> for your child's age group: 7–11 months, 1–3 years or 4–6 years. These are values for healthy children in general, not a personal target. For babies of 4–5 months, milk still covers their needs, so we only look at which foods are being introduced and whether they're suitable.</p>
+  <h3>4. Ideas for tomorrow</h3>
+  <p>Based on the biggest gaps, you get a few practical food ideas suited to your child's age.</p>
+  <h3>Please keep in mind</h3>
+  <ul>
+    <li>Everything is an estimate. Portions are hard to judge from a photo.</li>
+    <li>Children's appetite varies a lot from day to day. Look at the pattern over a week, not one day.</li>
+    <li>This is not medical advice. For supplements (like vitamin D), allergies, growth or any worry, talk to your doctor or child health clinic.</li>
+  </ul>
+  <h3>Your data</h3>
+  <p>Photos are stored with your account so you can see them in your history. Location data is removed from photos on upload. You can delete any analysis, a child, or your whole account at any time.</p>
+</section>
+{% endblock %}

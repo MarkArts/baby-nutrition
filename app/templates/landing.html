@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Is your little one getting what they need?</h1>
+  <p class="lead">Snap photos of what your baby or toddler eats. {{ app_name }} estimates the nutrients, compares them with what children their age need, and suggests what to offer tomorrow.</p>
+  <div class="actions">
+    <a class="btn" href="/register">Get started</a>
+    <a class="btn ghost" href="/login">Log in</a>
+  </div>
+</section>
+<section class="steps">
+  <div class="card"><span class="num">1</span><h3>Add your child</h3><p>Name and birth date. Ages 4 months to 5 years.</p></div>
+  <div class="card"><span class="num">2</span><h3>Upload the day's meals</h3><p>A few photos, plus how much milk they had.</p></div>
+  <div class="card"><span class="num">3</span><h3>See the gaps</h3><p>Iron, vitamin D, protein and more, with ideas for tomorrow.</p></div>
+</section>
+{% endblock %}

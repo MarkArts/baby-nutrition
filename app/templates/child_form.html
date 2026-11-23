@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="narrow">
+  <h1>{{ "Edit " ~ child.name if child else "Add a child" }}</h1>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post" class="stack">
+    <label>Name or nickname
+      <input name="name" value="{{ child.name if child else '' }}" required maxlength="80">
+    </label>
+    <label>Birth date
+      <input type="date" name="birth_date" value="{{ child.birth_date.isoformat() if child else '' }}" required>
+    </label>
+    <label>Anything we should know? <span class="muted">(optional)</span>
+      <textarea name="notes" rows="3" maxlength="500" placeholder="E.g. allergic to egg, vegetarian family, born prematurely">{{ child.notes if child else '' }}</textarea>
+    </label>
+    <button class="btn">{{ "Save" if child else "Add child" }}</button>
+  </form>
+  {% if child %}
+  <form method="post" action="/children/{{ child.id }}/delete" class="danger-zone"
+        onsubmit="return confirm('Delete this child and all their analyses and photos?');">
+    <button class="link danger">Delete {{ child.name }} and all their analyses</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

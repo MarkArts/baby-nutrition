@@ -1,0 +1,9 @@
+<div class="bar-row {{ row.status }}">
+  <div class="bar-label">
+    <span>{{ row.label }}</span>
+    <span class="muted small">{{ row.value | n }} / {{ row.ref_text }}</span>
+  </div>
+  <div class="bar" role="img" aria-label="{{ row.label }}: {{ row.pct }}% of reference, {{ row.status }}">
+    <div class="fill" style="width: {{ [row.pct, 100] | min }}%"></div>
+  </div>
+</div>
