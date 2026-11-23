@@ -91,5 +91,14 @@ class Photo(Base):
     analysis: Mapped[Analysis] = relationship(back_populates="photos")
 
 
-def init_db() -> None:
-    Base.metadata.create_all(engine)
+def init_db(attempts: int = 30) -> None:
+    """Create tables, waiting for the database to come up (it may start after the web service)."""
+    import time
+    for i in range(attempts):
+        try:
+            Base.metadata.create_all(engine)
+            return
+        except Exception:
+            if i == attempts - 1:
+                raise
+            time.sleep(2)
