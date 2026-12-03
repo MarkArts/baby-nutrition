@@ -21,9 +21,9 @@ Parents can keep a history per child and share any analysis as a read-only link.
 | Variable | Required | Notes |
 |---|---|---|
 | `DATABASE_URL` or `POSTGRES_HOST`/`POSTGRES_USER`/`POSTGRES_PASSWORD`/`POSTGRES_DB` | yes | Postgres connection |
-| `ANTHROPIC_API_KEY` | yes | secret |
+| `OPENROUTER_API_KEY` or `ANTHROPIC_API_KEY` | yes | secret; OpenRouter is used when its key is set |
 | `SECRET_KEY` | yes | secret; signs login cookies |
-| `ANTHROPIC_MODEL` | no | default `claude-sonnet-5-5` |
+| `ANTHROPIC_MODEL` | no | default `anthropic/claude-sonnet-5` via OpenRouter, `claude-sonnet-5-5` direct |
 | `COOKIE_SECURE` | no | `true` (default) in production; `false` for local http |
 | `APP_NAME` | no | default `Little Plate` |
 

@@ -7,7 +7,10 @@ import anthropic
 
 from .nutrition import NUTRIENT_KEYS, NUTRIENTS
 
-MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
+OPENROUTER_KEY = os.environ.get("OPENROUTER_API_KEY")
+# Through OpenRouter, Claude models have OpenRouter's own names (e.g. anthropic/claude-sonnet-5).
+MODEL = os.environ.get("ANTHROPIC_MODEL") or (
+    "anthropic/claude-sonnet-5" if OPENROUTER_KEY else "claude-sonnet-5-5")
 
 _nutrient_props = {
     k: {"type": "number", "description": f"{NUTRIENTS[k][0]} in {NUTRIENTS[k][1]} for the portion eaten"}
@@ -91,10 +94,15 @@ SYSTEM = (
 
 
 def _client() -> anthropic.Anthropic:
+    if OPENROUTER_KEY:
+        # OpenRouter speaks the Anthropic Messages API at this address.
+        return anthropic.Anthropic(base_url="https://openrouter.ai/api", auth_token=OPENROUTER_KEY,
+                                   api_key=None, timeout=120)
     key = os.environ.get("ANTHROPIC_API_KEY")
     if not key:
-        raise RuntimeError("ANTHROPIC_API_KEY is not set, so photos can't be analysed yet.")
-    return anthropic.Anthropic(api_key=key)
+        raise RuntimeError("No AI key is set (OPENROUTER_API_KEY or ANTHROPIC_API_KEY), "
+                           "so photos can't be analysed yet.")
+    return anthropic.Anthropic(api_key=key, timeout=120)
 
 
 def _tool_input(message, name: str) -> dict:
